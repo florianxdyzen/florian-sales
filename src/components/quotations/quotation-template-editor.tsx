@@ -463,8 +463,15 @@ export function QuotationTemplateEditor({ initial, company, bankDefaults, canEdi
                 disabled={!canEdit}
                 placeholder="5 years"
               />
+              <Field
+                label="Free maintenance service"
+                value={form.maintenanceWarranty}
+                onChange={(v) => setField("maintenanceWarranty", v)}
+                disabled={!canEdit}
+                placeholder="5 years"
+              />
               <p className="text-xs text-[var(--text-muted)]">
-                Shown on regular residential quotations, under Warranty &amp; service.
+                These lines print under Warranty &amp; service on every solar quotation, regular and premium.
               </p>
             </div>
           )}

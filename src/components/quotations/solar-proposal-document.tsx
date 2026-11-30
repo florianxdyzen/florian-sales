@@ -16,7 +16,7 @@ import {
   SolarPreviousWorkPage,
 } from "@/components/quotations/solar-bom-material-pages";
 import { overlayQuoteEquipmentOnBom, type BomTier } from "@/lib/quotations/tier-bom";
-import { parseProjectType, projectTypeLabel } from "@/lib/quotations/project-type";
+import { projectTypeLabel } from "@/lib/quotations/project-type";
 import { resolveModuleBrandImageUrl } from "@/lib/quotations/module-brand-logos";
 import { PANEL_MOUNT_TYPE_LABELS, parsePanelMountType } from "@/lib/quotations/commercial";
 import { normalizeInverterBrand } from "@/lib/quotations/inverter-brand";
@@ -53,25 +53,15 @@ function panelTypeFromName(name: string) {
   return name?.trim() || "Solar Panel";
 }
 
-function warrantyRowsForQuote(
-  rows: Array<{ label: string; value: string }>,
-  input: {
-    tier: "premium" | "regular";
-    projectType?: string | null;
-    structureWarranty?: string | null;
-  }
-) {
-  if (input.tier !== "regular" || parseProjectType(input.projectType) !== "residential") {
-    return rows;
-  }
-  const value = input.structureWarranty?.trim();
-  if (!value || rows.some((row) => row.label === "Structure warranty")) return rows;
-  const next = [...rows];
-  const maintenanceAt = next.findIndex((row) => /maintenance/i.test(row.label));
-  const structure = { label: "Structure warranty", value };
-  if (maintenanceAt >= 0) next.splice(maintenanceAt, 0, structure);
-  else next.push(structure);
-  return next;
+function warrantyRowsFromTemplate(template: SolarProposalTemplate) {
+  return [
+    { label: "Panel warranty", value: template.panelWarranty },
+    { label: "Panel performance warranty", value: template.panelPerfWarranty },
+    { label: "Inverter warranty", value: template.inverterWarranty },
+    { label: "BOS warranty", value: template.bosWarranty },
+    { label: "Structure warranty", value: template.structureWarranty },
+    { label: "Free maintenance service", value: template.maintenanceWarranty },
+  ].filter((row) => row.value.trim());
 }
 
 function meterPhaseDisplay(data: ProposalInput): string {
@@ -212,11 +202,7 @@ export function SolarProposalDocument({
       ? data.structureMicron
       : null;
   const tierCopy = quoteTierCopy(effectiveTier, structureMicron);
-  const warrantyRows = warrantyRowsForQuote(tierCopy.warrantyRows, {
-    tier: effectiveTier,
-    projectType: data.projectType,
-    structureWarranty: template.structureWarranty,
-  });
+  const warrantyRows = warrantyRowsFromTemplate(template);
   const systemKwDisplay =
     data.systemSizeKw != null && Number(data.systemSizeKw) > 0
       ? Number(data.systemSizeKw)

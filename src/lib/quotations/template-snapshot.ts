@@ -18,6 +18,7 @@ const SNAPSHOT_KEYS = [
   "panelPerfWarranty",
   "inverterWarranty",
   "structureWarranty",
+  "maintenanceWarranty",
   "termsText",
   "paymentDetailsIntro",
   "loanPaymentNote",
